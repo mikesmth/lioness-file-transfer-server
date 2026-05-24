@@ -10,6 +10,13 @@ interface Message {
     data: string
 }
 
+const disconnectUser = (id: string) => {
+    if (users.has(id)) {
+        users.delete(id)
+        console.log(`User ${id} disconnected`)
+    }
+}
+
 server.on('connection', (socket) => {
     const userId = randomUUID()
     users.set(userId, socket)
@@ -23,9 +30,12 @@ server.on('connection', (socket) => {
         }
     })
 
+    socket.on('error', (error) => {
+        disconnectUser(userId)
+    })
+
     socket.on('close', () => {
-        users.delete(userId)
-        console.log(`User ${userId} disconnected`)
+        disconnectUser(userId)
     })
 
     socket.send(JSON.stringify({ id: userId }))

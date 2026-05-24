@@ -2,6 +2,12 @@ import { WebSocketServer } from 'ws';
 import { randomUUID } from 'node:crypto';
 const server = new WebSocketServer({ port: 80 });
 const users = new Map();
+const disconnectUser = (id) => {
+    if (users.has(id)) {
+        users.delete(id);
+        console.log(`User ${id} disconnected`);
+    }
+};
 server.on('connection', (socket) => {
     const userId = randomUUID();
     users.set(userId, socket);
@@ -13,9 +19,11 @@ server.on('connection', (socket) => {
             console.log(`User ${userId} send ${message.to}`);
         }
     });
+    socket.on('error', (error) => {
+        disconnectUser(userId);
+    });
     socket.on('close', () => {
-        users.delete(userId);
-        console.log(`User ${userId} disconnected`);
+        disconnectUser(userId);
     });
     socket.send(JSON.stringify({ id: userId }));
     console.log(`User ${userId} connected`);
