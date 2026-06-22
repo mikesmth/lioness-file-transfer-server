@@ -5,7 +5,9 @@
         "build": "tsc",
         "start": "node dist/app.js"
     },
-    "author": "Michael Smith",
+    "author": {
+        "name": "Mikhail Kuznetsov"
+    },
     "type": "module",
     "dependencies": {
         "ws": "^8.21.0"
